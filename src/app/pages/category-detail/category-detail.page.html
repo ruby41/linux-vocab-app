@@ -1,0 +1,194 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/" text="" class="custom-back-btn"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="mono toolbar-title">
+      {{ category()?.tag || 'MAN' }} // {{ category()?.title }}
+    </ion-title>
+
+    <ion-buttons slot="end">
+      <ion-button (click)="startQuizFromCategory()" title="Kategori Quizi">
+        <ion-icon slot="icon-only" name="flash-outline" class="cyan-icon"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<div class="mode-switcher-bar">
+  <div class="terminal-container">
+    <div class="segmented-control">
+      <button
+        class="segment-btn mono"
+        [class.active]="activeTab() === 'swipe'"
+        (click)="onTabChange('swipe')"
+      >
+        <ion-icon name="swap-horizontal-outline"></ion-icon>
+        Swipe Kartları
+      </button>
+
+      <button
+        class="segment-btn mono"
+        [class.active]="activeTab() === 'list'"
+        (click)="onTabChange('list')"
+      >
+        <ion-icon name="book-outline"></ion-icon>
+        Kelime Listesi ({{ allCategoryWords().length }})
+      </button>
+    </div>
+  </div>
+</div>
+
+<ion-content class="category-content">
+  <main class="page-content">
+    <div class="terminal-container">
+      @if (activeTab() === 'swipe') {
+        <section class="swipe-mode-container">
+          @if (roundCompleted()) {
+            <div class="round-complete-card">
+              <ion-icon name="checkmark-circle-outline" class="complete-icon"></ion-icon>
+              <h2 class="complete-title">Tur Tamamlandı!</h2>
+              <p class="complete-sub">Bu kategorideki tüm kelimeleri gözden geçirdin.</p>
+
+              <div class="round-summary-box mono">
+                <div class="summary-item">
+                  <span class="summary-label">Toplam</span>
+                  <span class="summary-val">{{ allCategoryWords().length }}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Tekrar edilecek</span>
+                  <span class="summary-val red">{{ unlearnedInRound().length }}</span>
+                </div>
+              </div>
+
+              <div class="complete-actions">
+                @if (unlearnedInRound().length > 0) {
+                  <button class="secondary-btn mono" (click)="startQuizFromUnlearned()">
+                    <ion-icon name="refresh-outline"></ion-icon>
+                    Tekrar Edilecekleri Quiz Et
+                  </button>
+                }
+                <button class="primary-quiz-btn mono" (click)="startQuizFromCategory()">
+                  <ion-icon name="flash-outline"></ion-icon>
+                  Kategori Quizi
+                </button>
+                <button class="ghost-btn mono" (click)="restartDeck()">
+                  <ion-icon name="refresh-outline"></ion-icon>
+                  Desteği Yeniden Başlat
+                </button>
+              </div>
+            </div>
+          } @else if (currentWord(); as word) {
+            <div class="deck-progress mono">
+              <span>KART {{ deckIndex() + 1 }} / {{ allCategoryWords().length }}</span>
+              <span>{{ word.partOfSpeech }}</span>
+            </div>
+
+            <div class="card-viewport">
+              <div
+                class="flip-card"
+                [class.flipped]="isFlipped()"
+                [style.transform]="'translateX(' + swipeDeltaX() + 'px) rotateY(' + (isFlipped() ? '180deg' : '0deg') + ')'"
+                (click)="toggleFlip()"
+                (touchstart)="onTouchStart($event)"
+                (touchmove)="onTouchMove($event)"
+                (touchend)="onTouchEnd($event)"
+              >
+                @if (swipeDirection() === 'right') {
+                  <div class="swipe-stamp memorized-stamp mono">BİLİYORUM</div>
+                } @else if (swipeDirection() === 'left') {
+                  <div class="swipe-stamp learning-stamp mono">TEKRAR</div>
+                }
+
+                <div class="card-face front-face">
+                  <div>
+                    <span class="card-badge mono">{{ word.partOfSpeech }}</span>
+                    <h2 class="term-title">{{ word.term }}</h2>
+                    <p class="phonetics mono">{{ word.phonetics }}</p>
+                    <div class="translation-preview">{{ word.translation }}</div>
+                  </div>
+                  <div class="flip-hint mono">
+                    <ion-icon name="sync-outline"></ion-icon>
+                    Tanım ve örnek için karta dokun
+                  </div>
+                </div>
+
+                <div class="card-face back-face">
+                  <div class="man-section">
+                    <div class="section-label mono">MAN SAYFASI TANIMI</div>
+                    <p class="man-def">{{ word.manDefinition }}</p>
+                  </div>
+                  <div class="man-section">
+                    <div class="section-label mono">ÖRNEK</div>
+                    <div class="example-box">
+                      <div class="code-block mono">{{ word.manExample }}</div>
+                      <div class="tr-translation">{{ word.manExampleTr }}</div>
+                    </div>
+                  </div>
+                  <div class="man-section">
+                    <div class="section-label mono">İLGİLİ KOMUT</div>
+                    <div class="code-block mono">{{ word.relatedCommand }}</div>
+                  </div>
+                  <div class="flip-hint mono">
+                    <ion-icon name="sync-outline"></ion-icon>
+                    Ön yüze dönmek için karta dokun
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="swipe-actions">
+              <button class="action-btn repeat-btn mono" (click)="swipeLeft()">
+                <ion-icon name="refresh-outline"></ion-icon>
+                Tekrar Et
+              </button>
+              <button class="action-btn learn-btn mono" (click)="swipeRight()">
+                <ion-icon name="checkmark-outline"></ion-icon>
+                Biliyorum
+              </button>
+            </div>
+          } @else {
+            <div class="empty-list">Bu kategoride henüz kelime bulunmuyor.</div>
+          }
+        </section>
+      } @else {
+        <section class="list-mode-container">
+          <div class="search-box-wrap">
+            <ion-searchbar
+              class="custom-searchbar"
+              placeholder="Kelime, çeviri veya komut ara"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+            ></ion-searchbar>
+          </div>
+
+          <div class="words-list">
+            @for (word of filteredWords(); track word.id) {
+              <article class="word-item-card">
+                <div class="item-header">
+                  <div class="item-term-wrap">
+                    <span class="item-term">{{ word.term }}</span>
+                    <span class="item-phonetic mono">{{ word.phonetics }}</span>
+                  </div>
+                  <span class="card-badge mono">{{ word.partOfSpeech }}</span>
+                </div>
+                <div class="item-tr">{{ word.translation }}</div>
+                <p class="item-def">{{ word.manDefinition }}</p>
+                <div class="item-example">
+                  <div class="mono">{{ word.manExample }}</div>
+                  <div class="item-example-tr">{{ word.manExampleTr }}</div>
+                </div>
+                <div class="code-block mono">{{ word.relatedCommand }}</div>
+              </article>
+            } @empty {
+              <div class="empty-list">
+                {{ searchQuery().trim() ? 'Aramanızla eşleşen kelime bulunamadı.' : 'Bu kategoride henüz kelime bulunmuyor.' }}
+              </div>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  </main>
+</ion-content>

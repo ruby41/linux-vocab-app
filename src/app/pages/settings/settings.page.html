@@ -1,0 +1,99 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/" text="" class="custom-back-btn"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="mono toolbar-title">
+      SETTINGS // sysadmin.conf
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<main class="page-content">
+  <div class="terminal-container">
+    <div class="settings-card">
+      <div class="settings-section-title mono">
+        <ion-icon name="terminal-outline"></ion-icon>
+        Çalışma Tercihleri
+      </div>
+
+      <ion-list lines="none" class="custom-ion-list">
+        <ion-item class="setting-item">
+          <ion-label>
+            <h2 class="mono">Öncelikli Tekrar Modu</h2>
+            <p>Swipe destesinde öğrenilmeyenleri öne al</p>
+          </ion-label>
+          <ion-toggle
+            [checked]="prefs().prioritizeUnlearnedInSwipe"
+            (ionChange)="togglePref('prioritizeUnlearnedInSwipe', $event.detail.checked)"
+          ></ion-toggle>
+        </ion-item>
+
+        <ion-item class="setting-item">
+          <ion-label>
+            <h2 class="mono">Desteyi Karıştır</h2>
+            <p>Kartları her turda rastgele sırala</p>
+          </ion-label>
+          <ion-toggle
+            [checked]="prefs().shuffleSwipeDeck"
+            (ionChange)="togglePref('shuffleSwipeDeck', $event.detail.checked)"
+          ></ion-toggle>
+        </ion-item>
+
+        <ion-item class="setting-item">
+          <ion-label>
+            <h2 class="mono">Otomatik İlerleme</h2>
+            <p>Quiz sorularında doğru cevap sonrası otomatik geç</p>
+          </ion-label>
+          <ion-toggle
+            [checked]="prefs().autoAdvanceQuiz"
+            (ionChange)="togglePref('autoAdvanceQuiz', $event.detail.checked)"
+          ></ion-toggle>
+        </ion-item>
+      </ion-list>
+    </div>
+
+    <!-- Stats & Reset Section -->
+    <div class="settings-card mt-4">
+      <div class="settings-section-title mono">
+        <ion-icon name="server-outline"></ion-icon>
+        Veri Yönetimi ve İstatistikler
+      </div>
+
+      <div class="data-summary-box mono">
+        <div class="data-row">
+          <span>Toplam Kelime:</span>
+          <span>{{ overallStats().total }}</span>
+        </div>
+        <div class="data-row">
+          <span>Öğrenilen:</span>
+          <span class="green">{{ overallStats().memorized }}</span>
+        </div>
+        <div class="data-row">
+          <span>Tekrar Edilecek:</span>
+          <span class="cyan">{{ overallStats().learning }}</span>
+        </div>
+        <div class="data-row">
+          <span>Depolama (localStorage):</span>
+          <span class="active-status">Aktif (Kalıcı)</span>
+        </div>
+      </div>
+
+      @if (!showResetConfirm()) {
+        <button class="danger-btn mono mt-4" (click)="confirmReset()">
+          <ion-icon name="trash-outline"></ion-icon>
+          Tüm İlerleme Durumunu Sıfırla
+        </button>
+      } @else {
+        <div class="confirm-box mt-4">
+          <p class="mono confirm-text">Tüm öğrenilen kelime istatistikleriniz sıfırlanacak. Emin misiniz?</p>
+          <div class="confirm-actions">
+            <button class="danger-btn mono" (click)="executeReset()">Evet, Sıfırla</button>
+            <button class="ghost-btn mono" (click)="cancelReset()">İptal</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</main>

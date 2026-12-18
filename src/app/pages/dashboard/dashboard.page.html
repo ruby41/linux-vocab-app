@@ -1,0 +1,151 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <div class="toolbar-brand" slot="start">
+      <div class="terminal-dot red"></div>
+      <div class="terminal-dot yellow"></div>
+      <div class="terminal-dot green"></div>
+      <span class="brand-title mono">linux&#64;admin:~$ ./vocab --mastery</span>
+    </div>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/settings" aria-label="Ayarlar" class="settings-btn">
+        <ion-icon slot="icon-only" name="settings-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="terminal-bg">
+  <div class="terminal-container">
+    <!-- Top Terminal Banner -->
+    <div class="hero-banner">
+      <div class="hero-badge mono">
+        <ion-icon name="terminal-outline"></ion-icon>
+        LFCS / RHCSA / LPIC Man-Page Vocabulary
+      </div>
+      <h1 class="hero-title">Linux Sistem Yöneticisi Teknik İngilizce</h1>
+      <p class="hero-desc">
+        Man sayfalarını sözlüksüz oku, Red Hat ve Linux Foundation sınav senaryolarındaki eylem fiillerine ve teknik terimlere hakim ol.
+      </p>
+    </div>
+
+    <!-- 3 Stat Counter Boxes: Learned (green), Learning/Review (cyan), New (red) -->
+    <div class="stats-row">
+      <div class="stat-box memorized-box">
+        <div class="stat-header">
+          <span class="stat-indicator green"></span>
+          <span class="stat-title mono">ÖĞRENİLEN</span>
+          <ion-icon name="checkmark-circle-outline" class="stat-icon"></ion-icon>
+        </div>
+        <div class="stat-value mono">{{ overallStats().memorized }}</div>
+        <div class="stat-footer mono">
+          {{ overallStats().percent }}% tamamlandı
+        </div>
+      </div>
+
+      <div class="stat-box learning-box">
+        <div class="stat-header">
+          <span class="stat-indicator cyan"></span>
+          <span class="stat-title mono">TEKRAR EDİLECEK</span>
+          <ion-icon name="refresh-outline" class="stat-icon"></ion-icon>
+        </div>
+        <div class="stat-value mono">{{ overallStats().learning }}</div>
+        <div class="stat-footer mono">
+          swipe'ta işaretlenen
+        </div>
+      </div>
+
+      <div class="stat-box new-box">
+        <div class="stat-header">
+          <span class="stat-indicator red"></span>
+          <span class="stat-title mono">YENİ</span>
+          <ion-icon name="sparkles-outline" class="stat-icon"></ion-icon>
+        </div>
+        <div class="stat-value mono">{{ overallStats().newCount }}</div>
+        <div class="stat-footer mono">
+          toplam {{ overallStats().total }} terim
+        </div>
+      </div>
+    </div>
+
+    <!-- Overall Progress bar -->
+    <div class="overall-progress-card">
+      <div class="progress-info mono">
+        <span>Genel Müfredat İlerlemesi</span>
+        <span>{{ overallStats().memorized }} / {{ overallStats().total }} Terim ({{ overallStats().percent }}%)</span>
+      </div>
+      <div class="progress-bar-track">
+        <div
+          class="progress-bar-fill"
+          [style.width.%]="overallStats().percent"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Section Title -->
+    <div class="section-header">
+      <div class="section-title mono">
+        <span class="prompt-symbol">$</span> ls -la /categories/
+      </div>
+      <div class="section-badge mono">10 Kategori</div>
+    </div>
+
+    <!-- 2-Column Grid of 10 Specialization Category Cards -->
+    <ion-grid class="categories-grid ion-no-padding">
+      <ion-row>
+        @for (item of categoryCards(); track item.category.id) {
+          <ion-col size="12" sizeMd="6">
+            <ion-card
+              class="category-card"
+              [routerLink]="['/category', item.category.id]"
+            >
+              <div class="card-glow-bar" [style.width.%]="item.stats.percent"></div>
+              <ion-card-header>
+                <div class="card-top-meta">
+                  <span class="cat-tag mono">{{ item.category.tag }}</span>
+                  <span class="cat-ratio mono">
+                    <span class="ratio-done">{{ item.stats.memorized }}</span> / {{ item.stats.total }}
+                  </span>
+                </div>
+                <div class="card-main-title-wrap">
+                  <div class="cat-icon-bubble">
+                    <ion-icon [name]="item.category.icon"></ion-icon>
+                  </div>
+                  <div>
+                    <ion-card-title class="cat-title">{{ item.category.title }}</ion-card-title>
+                    <ion-card-subtitle class="cat-subtitle">{{ item.category.subtitle }}</ion-card-subtitle>
+                  </div>
+                </div>
+              </ion-card-header>
+
+              <ion-card-content>
+                <div class="cat-progress-meta mono">
+                  <span>%{{ item.stats.percent }} tamamlandı</span>
+                  <span>{{ item.stats.remaining }} kalan</span>
+                </div>
+                <div class="cat-progress-track">
+                  <div
+                    class="cat-progress-fill"
+                    [style.width.%]="item.stats.percent"
+                  ></div>
+                </div>
+
+                <div class="cat-card-footer">
+                  <div class="status-dots">
+                    <span class="mini-pill done mono">{{ item.stats.memorized }} bildiğin</span>
+                    @if (item.stats.learning > 0) {
+                      <span class="mini-pill repeat mono">{{ item.stats.learning }} tekrar</span>
+                    }
+                  </div>
+                  <span class="enter-btn mono">
+                    İncele
+                    <ion-icon name="arrow-forward-outline"></ion-icon>
+                  </span>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

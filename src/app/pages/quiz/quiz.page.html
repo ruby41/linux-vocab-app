@@ -1,0 +1,128 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="'/category/' + categoryId()" text="" class="custom-back-btn"></ion-back-button>
+    </ion-buttons>
+
+    <ion-title class="mono toolbar-title">
+      QUIZ // {{ category()?.tag || 'EXAM' }}
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<main class="page-content">
+  <div class="terminal-container">
+    @if (questions().length === 0) {
+      <div class="quiz-result-card">
+        <div class="result-icon">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+        </div>
+        <h2 class="result-title">
+          @if (mode() === 'unlearned') {
+            Tekrar edilecek kelime bulunamadı.
+          } @else {
+            Bu kategoride quiz edilecek kelime bulunamadı.
+          }
+        </h2>
+        <div class="result-actions">
+          <ion-button [routerLink]="['/category', categoryId()]" class="back-cat-btn mono" expand="block">
+            <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+            Kategoriye Dön
+          </ion-button>
+        </div>
+      </div>
+    } @else if (!quizCompleted() && currentQuestion()) {
+      <!-- Quiz Progress Header -->
+      <div class="quiz-progress-bar-wrap">
+        <div class="quiz-meta mono">
+          <span>SORU {{ currentIndex() + 1 }} / {{ questions().length }}</span>
+          <span>Skor: {{ score() }}</span>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            [style.width.%]="((currentIndex() + 1) / questions().length) * 100"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Question Card -->
+      <div class="quiz-card">
+        <div class="question-badge mono">
+          <ion-icon name="flash-outline"></ion-icon>
+          LFCS / RHCSA Soru Simülasyonu
+        </div>
+
+        <h2 class="question-text">{{ currentQuestion()?.prompt }}</h2>
+
+        <!-- Options List -->
+        <div class="options-list">
+          @for (option of currentQuestion()?.options; track option) {
+            <button
+              class="option-btn mono"
+              [class.selected]="selectedOption() === option"
+              [class.correct]="isAnswered() && option === currentQuestion()?.correctAnswer"
+              [class.incorrect]="isAnswered() && selectedOption() === option && option !== currentQuestion()?.correctAnswer"
+              [disabled]="isAnswered()"
+              (click)="selectOption(option)"
+            >
+              <span class="option-indicator"></span>
+              <span class="option-text">{{ option }}</span>
+            </button>
+          }
+        </div>
+
+        <!-- Explanation / Next button footer -->
+        @if (isAnswered()) {
+          <div class="answer-feedback-footer">
+            <div class="feedback-msg mono">
+              @if (selectedOption() === currentQuestion()?.correctAnswer) {
+                <span class="correct-text">
+                  <ion-icon name="checkmark-circle-outline"></ion-icon> Doğru! Sınav kalıbı başarıyla eşleşti.
+                </span>
+              } @else {
+                <span class="incorrect-text">
+                  <ion-icon name="close-circle-outline"></ion-icon> Yanlış! Doğru cevap: <strong>{{ currentQuestion()?.correctAnswer }}</strong>
+                </span>
+              }
+            </div>
+
+            <button class="next-btn mono" (click)="nextQuestion()">
+              Sonraki Soru
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- QUIZ COMPLETE RESULT SCREEN -->
+      <div class="quiz-result-card">
+        <div class="result-icon">
+          <ion-icon name="trophy-outline"></ion-icon>
+        </div>
+        <h2 class="result-title">Sınav Tamamlandı!</h2>
+        <div class="score-display mono">
+          <span>Doğru Sayısı:</span>
+          <span class="score-num">{{ score() }} / {{ questions().length }}</span>
+        </div>
+
+        <div class="score-percent-badge mono">
+          Başarı Oranı: %{{ successPercent() }}
+        </div>
+
+
+        <div class="result-actions">
+          <button class="primary-btn mono" (click)="restartQuiz()">
+            <ion-icon name="refresh-outline"></ion-icon>
+            Quizi Tekrarla
+          </button>
+
+          <ion-button [routerLink]="['/category', categoryId()]" class="back-cat-btn mono" expand="block">
+            <ion-icon slot="start" name="arrow-back-outline"></ion-icon>
+            Kategoriye Dön
+          </ion-button>
+        </div>
+      </div>
+    }
+  </div>
+</main>

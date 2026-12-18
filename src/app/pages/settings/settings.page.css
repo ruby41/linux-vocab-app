@@ -1,0 +1,127 @@
+.toolbar-title {
+  font-size: 0.9rem;
+  color: #E6EDF3;
+  font-weight: 500;
+}
+
+.page-content {
+  padding: 20px 0;
+  display: block;
+}
+
+.settings-card {
+  max-width: 600px;
+  margin: 0 auto;
+  background: #161B22;
+  border: 1px solid #30363D;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.settings-section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #38BDF8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #30363D;
+}
+
+.custom-ion-list {
+  background: transparent;
+  padding: 0;
+}
+
+.setting-item {
+  --background: transparent;
+  --color: #E6EDF3;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+  padding: 10px 0;
+}
+
+.setting-item h2 {
+  font-size: 0.95rem;
+  color: #E6EDF3;
+  margin: 0 0 4px 0;
+}
+
+.setting-item p {
+  font-size: 0.8rem;
+  color: #8B949E;
+  margin: 0;
+}
+
+.data-summary-box {
+  background: #0D1117;
+  border: 1px solid #30363D;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  color: #8B949E;
+}
+
+.data-row span.green { color: #10B981; font-weight: 700; }
+.data-row span.cyan { color: #38BDF8; font-weight: 700; }
+.data-row span.active-status { color: #10B981; }
+
+.danger-btn {
+  width: 100%;
+  background: rgba(239, 68, 68, 0.12);
+  color: #EF4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.confirm-box {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.confirm-text {
+  font-size: 0.82rem;
+  color: #EF4444;
+  margin: 0 0 12px 0;
+}
+
+.confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: #8B949E;
+  border: 1px solid #30363D;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.mt-4 {
+  margin-top: 16px;
+}
