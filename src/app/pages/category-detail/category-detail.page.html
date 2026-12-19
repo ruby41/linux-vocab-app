@@ -89,16 +89,20 @@
               <div
                 class="flip-card"
                 [class.flipped]="isFlipped()"
-                [style.transform]="'translateX(' + swipeDeltaX() + 'px) rotateY(' + (isFlipped() ? '180deg' : '0deg') + ')'"
+                [class.dragging]="isDragging()"
+                [style.transform]="'translateX(' + swipeDeltaX() + 'px) rotate(' + swipeRotation() + 'deg) rotateY(' + (isFlipped() ? '180deg' : '0deg') + ')'"
+                [style.opacity]="swipeCardOpacity()"
+                [style.border-color]="swipeBorderColor()"
                 (click)="toggleFlip()"
                 (touchstart)="onTouchStart($event)"
                 (touchmove)="onTouchMove($event)"
                 (touchend)="onTouchEnd($event)"
+                (touchcancel)="onTouchCancel()"
               >
                 @if (swipeDirection() === 'right') {
-                  <div class="swipe-stamp memorized-stamp mono">BİLİYORUM</div>
+                  <div class="swipe-stamp memorized-stamp mono" [style.opacity]="swipeProgress()">BİLİYORUM</div>
                 } @else if (swipeDirection() === 'left') {
-                  <div class="swipe-stamp learning-stamp mono">TEKRAR</div>
+                  <div class="swipe-stamp learning-stamp mono" [style.opacity]="swipeProgress()">TEKRAR</div>
                 }
 
                 <div class="card-face front-face">

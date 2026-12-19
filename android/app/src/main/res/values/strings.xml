@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Linux Vocab</string>
+    <string name="title_activity_main">Linux Vocab</string>
+    <string name="package_name">com.bugra.vocab</string>
+    <string name="custom_url_scheme">com.bugra.vocab</string>
+</resources>

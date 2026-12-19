@@ -1,6 +1,7 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
+  AlertController,
   IonBackButton,
   IonButton,
   IonButtons,
@@ -13,8 +14,11 @@ import {
   IonTitle,
   IonToggle,
   IonToolbar,
+  ToastController,
 } from '@ionic/angular';
 import { VocabularyService } from '../../services/vocabulary.service';
+
+type ResetScope = 'memorized' | 'learning' | 'all';
 
 @Component({
   selector: 'app-settings',
@@ -39,26 +43,55 @@ import { VocabularyService } from '../../services/vocabulary.service';
 })
 export class SettingsPage {
   private readonly vocabService = inject(VocabularyService);
+  private readonly alertController = inject(AlertController);
+  private readonly toastController = inject(ToastController);
 
   readonly prefs = this.vocabService.preferencesSignal;
   readonly overallStats = this.vocabService.overallStats;
-
-  readonly showResetConfirm = signal<boolean>(false);
 
   togglePref(key: 'prioritizeUnlearnedInSwipe' | 'shuffleSwipeDeck' | 'autoAdvanceQuiz', value: boolean): void {
     this.vocabService.updatePreferences({ [key]: value });
   }
 
-  confirmReset(): void {
-    this.showResetConfirm.set(true);
-  }
+  async confirmReset(scope: ResetScope): Promise<void> {
+    const stats = this.overallStats();
+    const group =
+      scope === 'memorized'
+        ? 'Öğrenilenler'
+        : scope === 'learning'
+          ? 'Tekrar edilecekler'
+          : 'Tüm ilerleme';
+    const count =
+      scope === 'memorized'
+        ? stats.memorized
+        : scope === 'learning'
+          ? stats.learning
+          : stats.memorized + stats.learning;
+    const alert = await this.alertController.create({
+      header: 'Emin misiniz?',
+      message: `${group} grubundaki ${count} kelimenin öğrenme durumu sıfırlanacak. Bu işlem geri alınamaz.`,
+      buttons: [
+        { text: 'İptal', role: 'cancel' },
+        { text: 'Evet, Sıfırla', role: 'destructive' },
+      ],
+    });
 
-  cancelReset(): void {
-    this.showResetConfirm.set(false);
-  }
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'destructive') return;
 
-  executeReset(): void {
-    this.vocabService.resetAllProgress();
-    this.showResetConfirm.set(false);
+    if (scope === 'all') {
+      this.vocabService.resetAllProgress();
+    } else {
+      this.vocabService.resetProgressByStatus(scope);
+    }
+
+    const toast = await this.toastController.create({
+      message: `${group} sıfırlandı.`,
+      duration: 2000,
+      position: 'bottom',
+      color: 'primary',
+    });
+    await toast.present();
   }
 }

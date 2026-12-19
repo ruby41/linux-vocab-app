@@ -4,6 +4,10 @@
   font-weight: 500;
 }
 
+.settings-content {
+  --padding-bottom: 16px;
+}
+
 .page-content {
   padding: 20px 0;
   display: block;
@@ -93,33 +97,10 @@
   cursor: pointer;
 }
 
-.confirm-box {
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: 10px;
-  padding: 14px;
-}
-
-.confirm-text {
-  font-size: 0.82rem;
-  color: #EF4444;
-  margin: 0 0 12px 0;
-}
-
-.confirm-actions {
+.reset-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: 10px;
-}
-
-.ghost-btn {
-  background: transparent;
-  color: #8B949E;
-  border: 1px solid #30363D;
-  border-radius: 8px;
-  padding: 10px;
-  font-size: 0.82rem;
-  cursor: pointer;
+  margin-top: 16px;
 }
 
 .mt-4 {

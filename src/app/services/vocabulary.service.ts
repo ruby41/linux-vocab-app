@@ -131,6 +131,15 @@ export class VocabularyService {
     this.saveProgress(current);
   }
 
+  resetProgressByStatus(status: 'memorized' | 'learning'): void {
+    const current = { ...this.progressMapSignal() };
+    for (const [wordId, wordStatus] of Object.entries(current)) {
+      if (wordStatus === status) delete current[wordId];
+    }
+    this.progressMapSignal.set(current);
+    this.saveProgress(current);
+  }
+
   resetAllProgress(): void {
     this.progressMapSignal.set({});
     try {

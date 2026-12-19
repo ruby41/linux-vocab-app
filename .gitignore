@@ -42,3 +42,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Android & local build artifacts
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+*.apk

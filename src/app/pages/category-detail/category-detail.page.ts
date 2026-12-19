@@ -61,8 +61,23 @@ export class CategoryDetailPage {
   // Touch gesture tracking for swipe
   private touchStartX = 0;
   private touchStartY = 0;
+  readonly swipeThreshold = signal<number>(140);
   readonly swipeDeltaX = signal<number>(0);
   readonly swipeDirection = signal<'left' | 'right' | null>(null);
+  readonly isDragging = signal<boolean>(false);
+  readonly swipeProgress = computed(() =>
+    Math.min(Math.abs(this.swipeDeltaX()) / this.swipeThreshold(), 1)
+  );
+  readonly swipeRotation = computed(() =>
+    Math.max(-12, Math.min(12, (this.swipeDeltaX() / this.swipeThreshold()) * 12))
+  );
+  readonly swipeBorderColor = computed(() => {
+    const direction = this.swipeDirection();
+    if (!direction) return '#30363D';
+    const color = direction === 'right' ? '16, 185, 129' : '56, 189, 248';
+    return `rgba(${color}, ${this.swipeProgress()})`;
+  });
+  readonly swipeCardOpacity = computed(() => 1 - this.swipeProgress() * 0.12);
 
   readonly currentWord = computed<Word | null>(() => {
     const words = this.allCategoryWords();
@@ -112,6 +127,7 @@ export class CategoryDetailPage {
     this.isFlipped.set(false);
     this.swipeDeltaX.set(0);
     this.swipeDirection.set(null);
+    this.isDragging.set(false);
 
     const nextIdx = this.deckIndex() + 1;
     if (nextIdx < this.allCategoryWords().length) {
@@ -144,6 +160,13 @@ export class CategoryDetailPage {
   onTouchStart(event: TouchEvent): void {
     this.touchStartX = event.touches[0].clientX;
     this.touchStartY = event.touches[0].clientY;
+    const card = event.currentTarget;
+    if (card instanceof HTMLElement) {
+      this.swipeThreshold.set(Math.max(140, card.getBoundingClientRect().width * 0.35));
+    }
+    this.swipeDeltaX.set(0);
+    this.swipeDirection.set(null);
+    this.isDragging.set(true);
   }
 
   onTouchMove(event: TouchEvent): void {
@@ -154,9 +177,9 @@ export class CategoryDetailPage {
 
     if (Math.abs(deltaX) > Math.abs(deltaY)) {
       this.swipeDeltaX.set(deltaX);
-      if (deltaX > 40) {
+      if (deltaX > 8) {
         this.swipeDirection.set('right');
-      } else if (deltaX < -40) {
+      } else if (deltaX < -8) {
         this.swipeDirection.set('left');
       } else {
         this.swipeDirection.set(null);
@@ -166,15 +189,23 @@ export class CategoryDetailPage {
 
   onTouchEnd(event: TouchEvent): void {
     const delta = this.swipeDeltaX();
-    if (delta > 100) {
+    this.isDragging.set(false);
+    if (delta >= this.swipeThreshold()) {
       event.preventDefault();
       this.swipeRight();
-    } else if (delta < -100) {
+    } else if (delta <= -this.swipeThreshold()) {
       event.preventDefault();
       this.swipeLeft();
     } else {
+      if (Math.abs(delta) > 8) event.preventDefault();
       this.swipeDeltaX.set(0);
       this.swipeDirection.set(null);
     }
+  }
+
+  onTouchCancel(): void {
+    this.isDragging.set(false);
+    this.swipeDeltaX.set(0);
+    this.swipeDirection.set(null);
   }
 }
